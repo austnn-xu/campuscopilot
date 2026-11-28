@@ -471,9 +471,9 @@ export default function App() {
           </ol>
         </section>
 
-        {/* Optional explore / print */}
+        {/* Paper version */}
         <section className="section explore" id="explore" aria-labelledby="explore-title">
-          <h2 id="explore-title" className="h-small">Explore the prototype — optional</h2>
+          <h2 id="explore-title" className="h-small">Paper version</h2>
           <p>
             This site is an optional companion to a five-minute presentation; the board and pitch stand on their
             own. For a paper version, print this page — the interactive demo prints as a step-by-step walkthrough.

@@ -39,17 +39,6 @@ workflow sets Vite's base path to `/<repo>/` automatically.
    - **Subdomain** (`www.campuscopilot.org`): one `CNAME` record pointing to `<user>.github.io`.
 4. After DNS resolves and the certificate is issued, tick **Enforce HTTPS**.
 
-## QR code (only for the live URL)
-
-The QR script refuses to run without a real, reachable `https://` URL — it will not encode localhost,
-an empty value or a placeholder.
-
-1. Set `publicUrl` in `site.config.json` to the exact live URL (or pass `SITE_URL=...`).
-2. `npm run qr` → writes `qr/campus-copilot-qr.svg` and `qr/campus-copilot-qr.png` (1800 px).
-3. Scan-test from board distance before printing. Keep it in a small, low-priority “Explore the
-   prototype” corner: the board and pitch must work without it. The event bans electronic devices
-   during the presentation, so **confirm with the organizer** whether judges may scan it.
-
 ## Print / paper fallback
 
 `print/` holds a paper walkthrough PDF and static screenshots. Printing the page also works: the
