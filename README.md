@@ -28,16 +28,28 @@ Transfer demo) and `src/sources.ts` (citations — every statistic on the page l
 Until a custom domain is attached, the site is served at `https://<user>.github.io/<repo>/`; the
 workflow sets Vite's base path to `/<repo>/` automatically.
 
-## Custom domain (once you have the exact hostname)
+## Custom domain: campuscopilot.live
 
-1. Create `public/CNAME` containing only the hostname, e.g. `campuscopilot.org` (no `https://`).
-   The workflow then builds with base path `/`.
-2. In **Settings → Pages → Custom domain**, enter the same hostname and save.
-3. At your DNS provider:
-   - **Apex domain** (`campuscopilot.org`): four `A` records to `185.199.108.153`, `185.199.109.153`,
-     `185.199.110.153`, `185.199.111.153` (optionally `AAAA` to `2606:50c0:8000::153` … `8003::153`).
-   - **Subdomain** (`www.campuscopilot.org`): one `CNAME` record pointing to `<user>.github.io`.
-4. After DNS resolves and the certificate is issued, tick **Enforce HTTPS**.
+`public/CNAME` contains `campuscopilot.live`, so the workflow builds with base path `/` and GitHub
+Pages serves the site at the domain root.
+
+1. In the repo: **Settings → Pages → Custom domain** → `campuscopilot.live` → Save.
+2. At the registrar's DNS settings for `campuscopilot.live`:
+
+   | Type  | Host / Name | Value                 |
+   |-------|-------------|-----------------------|
+   | A     | `@`         | `185.199.108.153`     |
+   | A     | `@`         | `185.199.109.153`     |
+   | A     | `@`         | `185.199.110.153`     |
+   | A     | `@`         | `185.199.111.153`     |
+   | AAAA  | `@`         | `2606:50c0:8000::153` |
+   | AAAA  | `@`         | `2606:50c0:8001::153` |
+   | AAAA  | `@`         | `2606:50c0:8002::153` |
+   | AAAA  | `@`         | `2606:50c0:8003::153` |
+   | CNAME | `www`       | `austnn-xu.github.io` |
+
+   Remove any existing parking-page `A`, `ALIAS` or `CNAME` records on `@` first.
+3. Once DNS resolves and GitHub issues the certificate (minutes to a few hours), tick **Enforce HTTPS**.
 
 ## Print / paper fallback
 
