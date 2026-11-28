@@ -1,30 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Cite } from './components/Cite';
 import { LoopDemo } from './components/LoopDemo';
 import { sources } from './sources';
-
-/* Fade sections in as they enter the viewport. Content is visible without JS
-   and when the reader prefers reduced motion. */
-function useReveal() {
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!('IntersectionObserver' in window)) return;
-    const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
-    els.forEach((el) => el.classList.add('pre'));
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.remove('pre');
-            io.unobserve(e.target);
-          }
-        }),
-      { rootMargin: '0px 0px -10% 0px' },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-}
+import { initMotion } from './motion';
 
 /* Printing should show every answer and every rule, not just the open ones. */
 function usePrintExpand() {
@@ -153,9 +131,43 @@ const measures = [
   ['Errors and privacy incidents stay rare', 'Every incident logged and reviewed'],
 ];
 
+const quoteSource = [
+  { text: 'In one study of nearly 1,000 high school math students, those who practiced with an unrestricted chatbot scored', mark: false },
+  { text: '17% lower', mark: true },
+  { text: 'on a later test taken without it.', mark: false },
+];
+let quoteCount = 0;
+const quoteParts = quoteSource.map((p) => {
+  const part = { ...p, offset: quoteCount };
+  quoteCount += p.text.split(' ').length;
+  return part;
+});
+const QUOTE_WORDS = quoteCount;
+
+/* Each word fades from muted to ink as the quote scrolls through view. */
+function words(text: string, offset: number) {
+  return text.split(' ').map((w, i) => (
+    <span className="w" key={i} style={{ ['--i' as string]: offset + i }}>
+      {w}{' '}
+    </span>
+  ));
+}
+
 export default function App() {
   const [mode, setMode] = useState<(typeof modes)[number]['id']>('homework');
-  useReveal();
+  const pickerRef = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<{ y: number; w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const btn = pickerRef.current?.querySelector<HTMLButtonElement>('button.is-on');
+      if (btn) setPill({ y: btn.offsetTop, w: btn.offsetWidth, h: btn.offsetHeight });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    document.fonts?.ready.then(measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [mode]);
+  useEffect(() => initMotion(), []);
   usePrintExpand();
 
   return (
@@ -180,35 +192,44 @@ export default function App() {
       </header>
 
       <main id="main">
-        <section className="hero grain" id="top" aria-labelledby="hero-title">
+        <section className="hero grain" id="top" data-scroll aria-labelledby="hero-title">
+          <div className="hero-glow" aria-hidden="true" />
           <div className="hero-inner">
-            <h1 id="hero-title">The tutor that knows when to step back</h1>
-            <p>
+            <h1 id="hero-title" aria-label="The tutor that knows when to step back">
+              {'The tutor that knows when to step back'.split(' ').map((w, i) => (
+                <span key={i}>
+                  <span className="word" aria-hidden="true" style={{ ['--i' as string]: i }}>
+                    {w}
+                  </span>{' '}
+                </span>
+              ))}
+            </h1>
+            <p className="hero-sub">
               A proposed study assistant for high school. It answers with hints, then hands the next problem back to
               the student.
             </p>
           </div>
-          <a className="play" href="#demo">
+          <a className="play hero-late" href="#demo">
             <span>Try the learning loop · 1 min</span>
             <span className="play-btn" aria-hidden="true">
               <svg viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z" /></svg>
             </span>
           </a>
-          <p className="hero-foot">
+          <p className="hero-foot hero-late">
             A student proposal for Ready. Set. Lead. 2026. Not a real school service. <a href="#pilot">See the pilot plan</a>
           </p>
         </section>
 
-        <section className="band grain" aria-label="What Campus Copilot looks like in use">
-          <div className="float f1" aria-hidden="true">
+        <section className="band grain" data-reveal data-stagger data-scroll aria-label="What Campus Copilot looks like in use">
+          <div className="float f1" aria-hidden="true" style={{ ['--depth' as string]: 60 }}>
             <p className="card-head"><span className="dot" />Copilot</p>
             <p>What could you do first to get x by itself?</p>
             <span className="tag">hint</span>
           </div>
-          <div className="float bubble f5" aria-hidden="true">
+          <div className="float bubble f5" aria-hidden="true" style={{ ['--depth' as string]: 25 }}>
             Can you just give me the answer to 3x + 5 = 20?
           </div>
-          <div className="float f2" aria-hidden="true">
+          <div className="float f2" aria-hidden="true" style={{ ['--depth' as string]: 90 }}>
             <p className="card-head"><span className="dot" />Teacher settings</p>
             <dl className="mini">
               <dt>Homework</dt><dd>Hints only</dd>
@@ -216,12 +237,12 @@ export default function App() {
               <dt>Tests</dt><dd>Off</dd>
             </dl>
           </div>
-          <div className="float f3" aria-hidden="true">
+          <div className="float f3" aria-hidden="true" style={{ ['--depth' as string]: 45 }}>
             <p className="card-head"><span className="dot dot-off" />Copilot off</p>
             <p className="eq-sm">4x + 3 = 19</p>
             <p className="solved">x = 4 · solved without help</p>
           </div>
-          <div className="float chip f4" aria-hidden="true">
+          <div className="float chip f4" aria-hidden="true" style={{ ['--depth' as string]: 70 }}>
             <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
             AI-use note added to project
           </div>
@@ -261,7 +282,8 @@ export default function App() {
                 <p className="card-head"><span className="dot dot-off" />Copilot is off for this one</p>
                 <p className="eq">4x + 3 = 19</p>
                 <p className="typing">
-                  x = 4<span className="caret" aria-hidden="true" />
+                  <span className="typed">x = 4</span>
+                  <span className="caret" aria-hidden="true" />
                 </p>
               </div>
             </div>
@@ -285,10 +307,15 @@ export default function App() {
           </section>
         </div>
 
-        <figure className="quote" data-reveal>
-          <blockquote>
-            In one study of nearly 1,000 high school math students, those who practiced with an unrestricted chatbot
-            scored <mark>17% lower</mark> on a later test taken without it.
+        <figure className="quote" data-reveal data-scroll>
+          <blockquote style={{ ['--n' as string]: QUOTE_WORDS }}>
+            {quoteParts.map((part, pi) =>
+              part.mark ? (
+                <mark key={pi}>{words(part.text, part.offset)}</mark>
+              ) : (
+                <span key={pi}>{words(part.text, part.offset)}</span>
+              ),
+            )}
           </blockquote>
           <figcaption>
             Bastani et al., PNAS, 2025.
@@ -351,7 +378,14 @@ export default function App() {
           <div className="center-head">
             <h2 id="rules-title">Homework, projects and tests</h2>
           </div>
-          <div className="picker" role="tablist" aria-label="Assignment type">
+          <div className="picker" role="tablist" aria-label="Assignment type" ref={pickerRef}>
+            {pill && (
+              <span
+                className="picker-pill"
+                aria-hidden="true"
+                style={{ transform: `translate(-50%, ${pill.y}px)`, width: pill.w, height: pill.h }}
+              />
+            )}
             {modes.map((m) => (
               <button
                 key={m.id}
@@ -363,7 +397,6 @@ export default function App() {
                 onClick={() => setMode(m.id)}
               >
                 {m.label}
-                <span className="picker-dot" aria-hidden="true" />
               </button>
             ))}
           </div>
@@ -388,7 +421,7 @@ export default function App() {
 
         <section className="faq" id="questions" data-reveal aria-labelledby="faq-title">
           <h2 id="faq-title">Questions we expect</h2>
-          <div className="faq-list">
+          <div className="faq-list" data-stagger>
             {questions.map((item, i) => (
               <details key={item.q} open={i === 0}>
                 <summary>{item.q}</summary>
@@ -403,7 +436,7 @@ export default function App() {
           <p className="pilot-line">
             Pilot it in <mark>four classes for one semester.</mark> Expand only if every measure passes.
           </p>
-          <ul className="measures">
+          <ul className="measures" data-stagger>
             {measures.map(([m, how]) => (
               <li key={m}>
                 <span>{m}</span>
@@ -415,7 +448,7 @@ export default function App() {
             The school sets the pass marks before the pilot starts. We have no pilot results yet. Number of chats and
             time spent in the app don’t count as success.
           </p>
-          <div className="outcomes">
+          <div className="outcomes" data-stagger>
             <p><b>All pass</b> Consider expanding</p>
             <p><b>Any fail</b> Fix it, pilot again, or stop</p>
           </div>
@@ -445,7 +478,7 @@ export default function App() {
       </main>
 
       <footer className="footer grain">
-        <div className="footer-inner">
+        <div className="footer-inner" data-reveal data-stagger>
           <p className="footer-title">Austin Xu and Aidan Shu</p>
           <p>Ready. Set. Lead. 2026 · Technology Division</p>
           <button className="pill pill-gold" onClick={() => window.print()}>
