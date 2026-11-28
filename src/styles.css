@@ -1863,6 +1863,9 @@ html.lenis {
   .footer-inner {
     margin-bottom: 1rem;
   }
+  .hero-foot {
+    margin-top: 0.9rem;
+  }
   .js .hero .word,
   .js .hero-sub,
   .js .hero-late,
@@ -1881,10 +1884,27 @@ html.lenis {
   .hero-glow {
     display: none !important;
   }
+  /* Undo the pinned-hero scene (.has-stage rules out-rank plain selectors, so
+     match their specificity): hero returns to normal flow, no scroll-driven
+     opacity/translate, no dark backdrop. */
   .stage,
-  .stage-pin {
+  .stage-pin,
+  .has-stage .stage,
+  .has-stage .stage-pin {
     height: auto !important;
     position: static !important;
+    overflow: visible !important;
+    background: none !important;
+  }
+  .has-stage .hero {
+    position: relative;
+    inset: auto;
+    min-height: 0;
+  }
+  .has-stage .hero-inner,
+  .has-stage .hero-bottom {
+    translate: none !important;
+    opacity: 1 !important;
   }
   .panel {
     background: none;
