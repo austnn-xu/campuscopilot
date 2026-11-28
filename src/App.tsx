@@ -529,6 +529,7 @@ export default function App() {
 
       <footer className="footer grain">
         <div className="footer-inner" data-reveal data-stagger>
+          <p className="footer-title">Jericho</p>
           <p className="footer-title">Austin Xu and Aidan Shu</p>
           <p>Ready. Set. Lead. 2026 · Technology Division</p>
           <button className="pill pill-gold" onClick={() => window.print()}>
