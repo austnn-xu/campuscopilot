@@ -22,7 +22,7 @@ export const sources: Source[] = [
       '54% of U.S. teens ages 13–17 reported ever using chatbots for schoolwork. Separately, 59% thought AI cheating was a regular occurrence at their school.',
     population: 'Survey of U.S. teens ages 13–17.',
     limits:
-      'Self-reported use. The 59% figure is a perception of how common cheating is — not a measured rate of confirmed cheating.',
+      'Self-reported use. The 59% figure is a perception of how common cheating is, not a measured rate of confirmed cheating.',
   },
   {
     id: 2,
@@ -66,7 +66,7 @@ export const sources: Source[] = [
   {
     id: 5,
     short: 'U.S. Dept. of Education, Student Privacy FAQ',
-    title: 'I want to use an online tool or application as part of my course — is that a FERPA violation?',
+    title: 'I want to use an online tool or application as part of my course. Is that a FERPA violation?',
     publisher: 'U.S. Department of Education, Student Privacy Policy Office',
     date: 'Accessed November 2026',
     url: 'https://studentprivacy.ed.gov/faq/i-want-use-online-tool-or-application-part-my-course-however-i-am-worried-it-violation-ferpa',

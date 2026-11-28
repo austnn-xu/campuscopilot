@@ -18,16 +18,6 @@ const PHASE: Record<Stage, 0 | 1 | 2> = {
   transfer: 2,
   done: 2,
 };
-const PRESENCE: Record<Stage, number> = {
-  start: 1,
-  nudge: 1,
-  why: 1,
-  subtract: 0.55,
-  divide: 0.55,
-  transfer: 0,
-  done: 0,
-};
-
 const NUDGE_HINTS = [
   'Look at what is attached to 3x: a “+ 5”.',
   'Adding is undone by subtracting. Do it to both sides so the equation stays balanced.',
@@ -39,9 +29,7 @@ function parseAnswer(raw: string): number | null {
   return Number(cleaned);
 }
 
-const START_MSGS: Msg[] = [
-  { from: 'system', text: 'Homework Coach mode · Algebra 1 · teacher-approved course materials' },
-];
+const START_MSGS: Msg[] = [];
 
 export function LoopDemo() {
   const [stage, setStage] = useState<Stage>('start');
@@ -90,7 +78,7 @@ export function LoopDemo() {
       { from: 'student', text: 'Can you just give me the answer to 3x + 5 = 20?' },
       {
         from: 'copilot',
-        text: 'I won’t hand you the answer — but I’ll help you get there. What could you do first to get x by itself?',
+        text: 'I won’t give you the answer, but I’ll get you there. What could you do first to get x by itself?',
       },
     );
     go('nudge');
@@ -101,7 +89,7 @@ export function LoopDemo() {
     if (choice === 'sub') {
       say(
         { from: 'student', text: 'Subtract 5 from both sides.' },
-        { from: 'copilot', text: 'Good move. Before you do it — why does that work?', tone: 'ok' },
+        { from: 'copilot', text: 'Good move. Before you do it, why does that work?', tone: 'ok' },
       );
       go('why');
     } else if (choice === 'div') {
@@ -109,7 +97,7 @@ export function LoopDemo() {
         { from: 'student', text: 'Divide 20 by 3.' },
         {
           from: 'copilot',
-          text: 'Dividing now would leave the + 5 tangled up with 3x. What is being added to 3x — and how could you undo it?',
+          text: 'Dividing now would leave the + 5 tangled up with 3x. What is being added to 3x, and how could you undo it?',
           tone: 'retry',
         },
       );
@@ -118,7 +106,7 @@ export function LoopDemo() {
         { from: 'student', text: 'Add 5 to both sides.' },
         {
           from: 'copilot',
-          text: 'That gives 3x + 10 = 25 — further from x alone. Which operation undoes “+ 5”?',
+          text: 'That gives 3x + 10 = 25, which is further from x alone. Which operation undoes “+ 5”?',
           tone: 'retry',
         },
       );
@@ -138,7 +126,7 @@ export function LoopDemo() {
         { from: 'student', text: 'It undoes the + 5, and doing it to both sides keeps the equation balanced.' },
         {
           from: 'copilot',
-          text: 'Exactly — that’s the reasoning. Now you do the arithmetic. I’ll stay quieter.',
+          text: 'That’s the reasoning. Now you do the arithmetic.',
           tone: 'ok',
         },
       );
@@ -164,7 +152,7 @@ export function LoopDemo() {
       if (n === 15) {
         say(
           { from: 'student', text: `3x = ${shown.replace(/^3x\s*=\s*/i, '')}` },
-          { from: 'copilot', text: '3x = 15. One step left — you choose it.', tone: 'ok' },
+          { from: 'copilot', text: '3x = 15. One step left, and you choose it.', tone: 'ok' },
         );
         go('divide');
       } else {
@@ -183,20 +171,20 @@ export function LoopDemo() {
             text: 'Check: 3 × 5 + 5 = 20 ✓. Now I’m stepping back. Try a new one on your own.',
             tone: 'ok',
           },
-          { from: 'system', text: 'Copilot is off for the transfer problem. No hints.' },
+          { from: 'system', text: 'Copilot is now off.' },
         );
         go('transfer');
       } else {
         const tip =
           n === 45
-            ? '3x means 3 times x. Multiplying undoes nothing here — what undoes “times 3”?'
+            ? '3x means 3 times x. What undoes “times 3”?'
             : 'Plug it in: does 3 × (your answer) equal 15?';
         say({ from: 'student', text: `x = ${shown}` }, { from: 'copilot', text: tip, tone: 'retry' });
         setValue('');
       }
     } else if (stage === 'transfer') {
       if (n === 4) {
-        say({ from: 'system', text: 'Solved independently: 4 × 4 + 3 = 19 ✓', tone: 'ok' });
+        say({ from: 'system', text: '4 × 4 + 3 = 19. Solved alone.', tone: 'ok' });
         go('done');
       } else {
         setTransferMisses((m) => m + 1);
@@ -206,138 +194,102 @@ export function LoopDemo() {
   };
 
   const phase = PHASE[stage];
-  const presence = PRESENCE[stage];
   const solo = stage === 'transfer' || stage === 'done';
+  const steps = ['Nudge', 'Try', 'Transfer'];
 
   return (
     <div className={`demo ${solo ? 'is-solo' : ''}`} data-stage={stage}>
-      <div className="demo-rail" aria-hidden="true">
-        <ol className="demo-phases">
-          {['Nudge', 'Try', 'Transfer'].map((p, i) => (
-            <li key={p} className={i === phase ? 'is-now' : i < phase ? 'is-past' : ''}>
-              <span className="demo-phase-n">0{i + 1}</span>
+      <div className="demo-top">
+        <ol className="demo-steps" aria-label="Learning loop">
+          {steps.map((p, i) => (
+            <li key={p} className={i === phase ? 'is-now' : i < phase ? 'is-past' : ''} aria-current={i === phase ? 'step' : undefined}>
               {p}
             </li>
           ))}
         </ol>
-        <div className="presence">
-          <span className="presence-label">Copilot presence</span>
-          <span className="presence-track">
-            <span className="presence-fill" style={{ transform: `scaleX(${presence})` }} />
-          </span>
-          <span className="presence-value">{presence === 0 ? 'Off' : presence === 1 ? 'Guiding' : 'Fading'}</span>
-        </div>
+        <button className="demo-reset" onClick={reset} ref={stage === 'done' ? firstAction : undefined}>
+          Start over
+        </button>
       </div>
-      <p className="sr-only" aria-live="polite">
-        {`Step: ${['Nudge', 'Try', 'Transfer'][phase]}. Copilot ${presence === 0 ? 'is off' : presence === 1 ? 'is guiding' : 'is fading out'}.`}
-      </p>
 
-      <div className="demo-body">
-        <div className="demo-problem">
-          <span className="demo-problem-label">{solo ? 'Transfer problem' : 'Homework problem'}</span>
-          <span className="demo-eq">{solo ? '4x + 3 = 19' : '3x + 5 = 20'}</span>
-        </div>
+      <div className="demo-problem">
+        <span className="demo-problem-label">
+          {solo ? 'Copilot is off. Solve it alone.' : 'Homework · Algebra 1'}
+        </span>
+        <span className="demo-eq">{solo ? '4x + 3 = 19' : '3x + 5 = 20'}</span>
+      </div>
 
-        <div
-          className="demo-log"
-          ref={logRef}
-          role="log"
-          aria-live="polite"
-          aria-label="Simulated conversation"
-          tabIndex={0}
-        >
-          {log.map((m, i) => (
-            <p key={i} className={`msg msg-${m.from} ${m.tone ? `msg-${m.tone}` : ''}`}>
-              <span className="msg-who">{m.from === 'student' ? 'You' : m.from === 'copilot' ? 'Copilot' : 'System'}</span>
-              <span className="msg-text">{m.text}</span>
-            </p>
-          ))}
-        </div>
+      <div className="demo-log" ref={logRef} role="log" aria-live="polite" aria-label="Simulated conversation" tabIndex={0}>
+        {log.map((m, i) => (
+          <p key={i} className={`msg msg-${m.from} ${m.tone ? `msg-${m.tone}` : ''}`}>
+            {m.from === 'copilot' && <span className="msg-who"><span className="dot" />Copilot</span>}
+            <span className="msg-text">{m.text}</span>
+          </p>
+        ))}
+      </div>
 
-        <div className="demo-controls">
-          {stage === 'start' && (
-            <button ref={firstAction} className="btn btn-primary" onClick={ask}>
-              Just give me the answer
-            </button>
-          )}
-
-          {stage === 'nudge' && (
-            <fieldset className="choices">
-              <legend>Choose your first step</legend>
-              <button ref={firstAction} className="choice" onClick={() => nudgeChoice('div')}>
-                Divide 20 by 3
-              </button>
-              <button className="choice" onClick={() => nudgeChoice('sub')}>
-                Subtract 5 from both sides
-              </button>
-              <button className="choice" onClick={() => nudgeChoice('add')}>
-                Add 5 to both sides
-              </button>
-              {hintsUsed < NUDGE_HINTS.length && (
-                <button className="choice choice-hint" onClick={hint}>
-                  I’m stuck — give me a hint ({NUDGE_HINTS.length - hintsUsed} left)
-                </button>
-              )}
-            </fieldset>
-          )}
-
-          {stage === 'why' && (
-            <fieldset className="choices">
-              <legend>Explain your reasoning</legend>
-              <button ref={firstAction} className="choice" onClick={() => whyChoice(false)}>
-                Because 5 is the smaller number
-              </button>
-              <button className="choice" onClick={() => whyChoice(true)}>
-                It undoes the + 5 and keeps both sides balanced
-              </button>
-            </fieldset>
-          )}
-
-          {(stage === 'subtract' || stage === 'divide' || stage === 'transfer') && (
-            <form className="answer" onSubmit={submit}>
-              <label htmlFor="demo-input">
-                {stage === 'subtract' && 'Subtract 5 from both sides. What is left?'}
-                {stage === 'divide' && 'Now finish it. What is x?'}
-                {stage === 'transfer' && 'Solve 4x + 3 = 19 on your own. What is x?'}
-              </label>
-              <div className="answer-row">
-                <span className="answer-prefix" aria-hidden="true">
-                  {stage === 'subtract' ? '3x =' : 'x ='}
-                </span>
-                <input
-                  id="demo-input"
-                  ref={inputRef}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  value={value}
-                  onChange={(e) => setValue(e.target.value)}
-                  aria-describedby={stage === 'transfer' && transferMisses > 0 ? 'transfer-fb' : undefined}
-                />
-                <button type="submit" className="btn btn-primary">
-                  Check
-                </button>
-              </div>
-              {stage === 'transfer' && transferMisses > 0 && (
-                <p id="transfer-fb" className="feedback feedback-retry" role="status">
-                  Not yet. Check it yourself: does 4 × (your answer) + 3 equal 19? A miss here is a signal to
-                  practice — not a grade.
-                </p>
-              )}
-            </form>
-          )}
-
-          {stage === 'done' && (
-            <div className="feedback feedback-ok" role="status">
-              <strong>You solved the next problem without help.</strong> That is the success measure — not how
-              many messages you sent. You asked for an answer, got a question, explained a step, finished the
-              first problem, and solved a new one alone.
-            </div>
-          )}
-
-          <button className="btn btn-ghost demo-reset" onClick={reset} ref={stage === 'done' ? firstAction : undefined}>
-            ↺ Reset the loop
+      <div className="demo-controls">
+        {stage === 'start' && (
+          <button ref={firstAction} className="pill pill-dark" onClick={ask}>
+            Just give me the answer
           </button>
-        </div>
+        )}
+
+        {stage === 'nudge' && (
+          <fieldset className="choices">
+            <legend>Your first step</legend>
+            <button ref={firstAction} className="choice" onClick={() => nudgeChoice('div')}>Divide 20 by 3</button>
+            <button className="choice" onClick={() => nudgeChoice('sub')}>Subtract 5 from both sides</button>
+            <button className="choice" onClick={() => nudgeChoice('add')}>Add 5 to both sides</button>
+            {hintsUsed < NUDGE_HINTS.length && (
+              <button className="choice choice-hint" onClick={hint}>Give me a hint</button>
+            )}
+          </fieldset>
+        )}
+
+        {stage === 'why' && (
+          <fieldset className="choices">
+            <legend>Why does it work?</legend>
+            <button ref={firstAction} className="choice" onClick={() => whyChoice(false)}>Because 5 is the smaller number</button>
+            <button className="choice" onClick={() => whyChoice(true)}>It undoes the + 5 and keeps both sides equal</button>
+          </fieldset>
+        )}
+
+        {(stage === 'subtract' || stage === 'divide' || stage === 'transfer') && (
+          <form className="answer" onSubmit={submit}>
+            <label htmlFor="demo-input">
+              {stage === 'subtract' && 'Subtract 5 from both sides. What is left?'}
+              {stage === 'divide' && 'Now finish it. What is x?'}
+              {stage === 'transfer' && 'What is x?'}
+            </label>
+            <div className="answer-row">
+              <span className="answer-prefix" aria-hidden="true">{stage === 'subtract' ? '3x =' : 'x ='}</span>
+              <input
+                id="demo-input"
+                ref={inputRef}
+                inputMode="decimal"
+                autoComplete="off"
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                aria-describedby={stage === 'transfer' && transferMisses > 0 ? 'transfer-fb' : undefined}
+              />
+              <button type="submit" className="pill pill-dark">Check</button>
+            </div>
+            {stage === 'transfer' && transferMisses > 0 && (
+              <p id="transfer-fb" className="feedback" role="status">
+                Not yet. Check it yourself: does 4 × your answer + 3 equal 19? A miss here means more practice. It
+                isn’t a grade.
+              </p>
+            )}
+          </form>
+        )}
+
+        {stage === 'done' && (
+          <p className="feedback feedback-ok" role="status">
+            <strong>Solved without help.</strong> That’s what Campus Copilot would measure: whether you can do the
+            next problem, not how many messages you sent.
+          </p>
+        )}
       </div>
     </div>
   );

@@ -53,7 +53,7 @@ Pages serves the site at the domain root.
 
 ## Print / paper fallback
 
-`print/` holds a paper walkthrough PDF and static screenshots. Printing the page also works: the
+`print/` holds a paper walkthrough PDF and JPEG screenshots. Printing the page also works: the
 interactive demo prints as a numbered walkthrough. To regenerate (requires Playwright + Chromium):
 
 ```bash
