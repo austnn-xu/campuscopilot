@@ -341,26 +341,23 @@ mark {
   font-size: 0.85rem;
   line-height: 1.45;
 }
-.f1 {
-  left: 8%;
-  top: 9%;
-}
-.f2 {
-  right: 7%;
-  top: 12%;
-}
-.f3 {
-  right: 9%;
-  bottom: 13%;
-}
-.f4 {
-  left: 30%;
-  bottom: 12%;
+.f1 { left: 6%; top: 8%; }
+.f6 { left: 27%; top: 15%; }
+.f7 { left: 51%; top: 7%; }
+.f2 { left: 76%; top: 10%; }
+.f8 { left: 5%; top: 42%; }
+.f5 { left: 31%; top: 38%; }
+.f9 { left: 56%; top: 35%; }
+.f11 { left: 74%; top: 39%; }
+.f10 { left: 41%; top: 60%; }
+.f13 { left: 6%; top: 72%; }
+.f4 { left: 22%; top: 85%; width: auto; }
+.f12 { left: 50%; top: 82%; }
+.f3 { left: 73%; top: 69%; }
+.f10,
+.f12,
+.f13 {
   width: auto;
-}
-.f5 {
-  left: 34%;
-  top: 38%;
 }
 .bubble {
   width: auto;
@@ -369,6 +366,82 @@ mark {
   color: var(--ivory);
   border-radius: 14px 14px 4px 14px;
   padding: 0.65rem 0.95rem;
+}
+.bubble-light {
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 14px 14px 14px 4px;
+  padding: 0.55rem 0.8rem;
+}
+.steps-dots {
+  display: flex;
+  gap: 4px;
+  margin-top: 0.6rem;
+}
+.steps-dots i {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.steps-dots i.on {
+  background: var(--ink);
+}
+.src-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  padding: 0.2rem 0;
+}
+.doc {
+  width: 10px;
+  height: 13px;
+  border-radius: 2px;
+  border: 1.4px solid var(--ink-3);
+  flex: none;
+}
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+}
+.opts span {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--hl);
+  font-size: 0.72rem;
+}
+.opts .ghost {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-3);
+}
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 42px;
+  margin: 0.3rem 0 0.4rem;
+}
+.bars i {
+  flex: 1;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(var(--ink), #4a443b);
+}
+.bars i:nth-child(4) {
+  background: var(--gold);
+}
+.chip-dark {
+  background: var(--ink);
+  color: var(--ivory);
+}
+.chip-dark svg {
+  stroke: var(--ivory);
+}
+.band .bubble-light .typing-dots i {
+  animation: dot 1s ease-in-out infinite;
 }
 .chip {
   display: inline-flex;
@@ -384,29 +457,75 @@ mark {
   fill: none;
   stroke: var(--ink);
   stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
+/* tablets: seven boxes, re-placed so nothing collides */
+@media (min-width: 46.01rem) and (max-width: 68rem) {
+  .band .extra,
+  .band .f9 {
+    display: none;
+  }
+  .band .float:not(.chip):not(.bubble) {
+    width: 14rem;
+  }
+  .f1 { left: 5%; top: 8%; }
+  .f2 { left: auto; right: 5%; top: 12%; }
+  .f5 { left: 34%; top: 33%; }
+  .f8 { left: 5%; top: 50%; }
+  .f3 { left: auto; right: 6%; top: 57%; }
+  .f10 { left: 36%; top: 78%; }
+  .f4 { left: 6%; top: 88%; }
+}
+@media (min-width: 46.01rem) and (max-width: 68rem) and (orientation: landscape) {
+  .f5 { left: 36%; top: 36%; }
+  .f8 { top: 52%; }
+  .f10 { left: 38%; top: 76%; }
+  .f4 { top: 86%; }
+}
+
+/* phones: a short, tidy conversation instead of a scatter */
 @media (max-width: 46rem) {
+  .band .extra,
+  .band .f2,
+  .band .f9 {
+    display: none;
+  }
+  .band .float {
+    font-size: 0.8rem;
+  }
+  .band .float:not(.chip):not(.bubble) {
+    max-width: 16.5rem;
+  }
   .band {
     min-height: 0;
     display: grid;
-    gap: 0.75rem;
-    padding: 2.5rem 1.25rem;
+    gap: 0.65rem;
+    padding: 4.75rem 1.1rem 1.75rem;
   }
   .float {
     position: static;
     width: auto;
     max-width: 18rem;
   }
-  .f2,
-  .f3,
-  .f5 {
-    justify-self: end;
+  /* story order: ask → hint → your turn → Copilot off → locked test → note */
+  .f5 { order: 1; justify-self: end; }
+  .f1 { order: 2; }
+  .f8 { order: 3; justify-self: end; }
+  .f3 { order: 4; }
+  .f10 { order: 5; justify-self: end; }
+  .f4 { order: 6; justify-self: start; }
+}
+@media (max-width: 46rem) and (max-height: 720px) {
+  .band {
+    gap: 0.5rem;
   }
-  .f5 {
-    order: -1;
+  .band .float {
+    font-size: 0.76rem;
+    padding: 0.7rem 0.85rem;
   }
-  .f4 {
-    justify-self: center;
+  .band .chip {
+    padding: 0.45rem 0.8rem;
   }
 }
 
@@ -1224,7 +1343,7 @@ html.lenis {
   scale: calc(1.3 - var(--open, 0) * 0.3);
 }
 .has-stage .float {
-  --k: clamp(0, calc(var(--cards, 0) * 2.2 - var(--i, 0) * 0.3), 1);
+  --k: clamp(0, calc(var(--cards, 0) * (1 + (var(--n, 5) - 1) * 0.14) - var(--i, 0) * 0.14), 1);
   opacity: var(--k);
   scale: calc(0.9 + var(--k) * 0.1);
   translate: 0 calc((1 - var(--k)) * 56px + (var(--hold, 0) - 0.5) * var(--depth, 40) * var(--depth-scale, 1) * -1px);
@@ -1365,6 +1484,26 @@ html.lenis {
   .f5 {
     animation-duration: 8s;
     animation-delay: -2s;
+  }
+  .f6,
+  .f10 {
+    animation-duration: 10.5s;
+    animation-delay: -4s;
+  }
+  .f7,
+  .f12 {
+    animation-duration: 12.5s;
+    animation-delay: -7s;
+  }
+  .f8,
+  .f13 {
+    animation-duration: 9.5s;
+    animation-delay: -1s;
+  }
+  .f9,
+  .f11 {
+    animation-duration: 11.5s;
+    animation-delay: -5s;
   }
 }
 @keyframes drift {

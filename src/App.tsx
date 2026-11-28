@@ -224,8 +224,9 @@ export default function App() {
           </div>
         </section>
 
-        <section className="band" aria-label="What Campus Copilot looks like in use">
+        <section className="band" aria-label="What Campus Copilot looks like in use" style={{ ['--n' as string]: 13 }}>
           <div className="band-bg grain" aria-hidden="true" />
+          {/* --i sets the drop-in order (scattered, not left to right); --depth sets parallax */}
           <div className="float f1" aria-hidden="true" style={{ ['--depth' as string]: 60, ['--i' as string]: 0 }}>
             <p className="card-head"><span className="dot" />Copilot</p>
             <p>What could you do first to get x by itself?</p>
@@ -234,7 +235,7 @@ export default function App() {
           <div className="float bubble f5" aria-hidden="true" style={{ ['--depth' as string]: 25, ['--i' as string]: 1 }}>
             Can you just give me the answer to 3x + 5 = 20?
           </div>
-          <div className="float f2" aria-hidden="true" style={{ ['--depth' as string]: 90, ['--i' as string]: 2 }}>
+          <div className="float f2" aria-hidden="true" style={{ ['--depth' as string]: 90, ['--i' as string]: 3 }}>
             <p className="card-head"><span className="dot" />Teacher settings</p>
             <dl className="mini">
               <dt>Homework</dt><dd>Hints only</dd>
@@ -242,14 +243,50 @@ export default function App() {
               <dt>Tests</dt><dd>Off</dd>
             </dl>
           </div>
-          <div className="float f3" aria-hidden="true" style={{ ['--depth' as string]: 45, ['--i' as string]: 3 }}>
+          <div className="float f3" aria-hidden="true" style={{ ['--depth' as string]: 45, ['--i' as string]: 9 }}>
             <p className="card-head"><span className="dot dot-off" />Copilot off</p>
             <p className="eq-sm">4x + 3 = 19</p>
             <p className="solved">x = 4 · solved without help</p>
           </div>
-          <div className="float chip f4" aria-hidden="true" style={{ ['--depth' as string]: 70, ['--i' as string]: 4 }}>
+          <div className="float chip f4" aria-hidden="true" style={{ ['--depth' as string]: 70, ['--i' as string]: 11 }}>
             <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
             AI-use note added to project
+          </div>
+
+          <div className="float f6 extra" aria-hidden="true" style={{ ['--depth' as string]: 35, ['--i' as string]: 2 }}>
+            <p className="card-head"><span className="dot" />Hint 2 of 3</p>
+            <p>Adding is undone by subtracting. Do it to both sides.</p>
+            <span className="steps-dots"><i className="on" /><i className="on" /><i /></span>
+          </div>
+          <div className="float f7 extra" aria-hidden="true" style={{ ['--depth' as string]: 80, ['--i' as string]: 4 }}>
+            <p className="card-head"><span className="dot" />Drawing on</p>
+            <p className="src-line"><span className="doc" />Algebra 1 · Lesson 3.2 notes</p>
+            <p className="src-line"><span className="doc" />Teacher’s worked examples</p>
+          </div>
+          <div className="float f8" aria-hidden="true" style={{ ['--depth' as string]: 50, ['--i' as string]: 5 }}>
+            <p className="card-head"><span className="dot" />Your turn</p>
+            <p>Why does subtracting 5 work?</p>
+            <span className="opts"><span>Keeps both sides equal</span><span className="ghost">5 is smaller</span></span>
+          </div>
+          <div className="float bubble bubble-light f9" aria-hidden="true" style={{ ['--depth' as string]: 20, ['--i' as string]: 6 }}>
+            <span className="typing-dots"><i /><i /><i /></span>
+          </div>
+          <div className="float chip f10" aria-hidden="true" style={{ ['--depth' as string]: 65, ['--i' as string]: 7 }}>
+            <svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" /><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" /></svg>
+            Unit 4 test · Copilot locked
+          </div>
+          <div className="float f11 extra" aria-hidden="true" style={{ ['--depth' as string]: 40, ['--i' as string]: 8 }}>
+            <p className="card-head"><span className="dot" />Class trends · aggregate only</p>
+            <span className="bars"><i style={{ height: '40%' }} /><i style={{ height: '62%' }} /><i style={{ height: '48%' }} /><i style={{ height: '78%' }} /><i style={{ height: '70%' }} /></span>
+            <p className="solved">No individual tracking by default</p>
+          </div>
+          <div className="float chip f12 extra" aria-hidden="true" style={{ ['--depth' as string]: 85, ['--i' as string]: 10 }}>
+            <svg viewBox="0 0 16 16"><path d="M8 2.5l4.5 1.8v3.4c0 2.8-2 4.9-4.5 5.8-2.5-.9-4.5-3-4.5-5.8V4.3z" /></svg>
+            No training on student data
+          </div>
+          <div className="float chip chip-dark f13 extra" aria-hidden="true" style={{ ['--depth' as string]: 55, ['--i' as string]: 12 }}>
+            Give me harder practice
+            <svg viewBox="0 0 16 16"><path d="M6 3.5l4.5 4.5L6 12.5" /></svg>
           </div>
         </section>
         </div>
