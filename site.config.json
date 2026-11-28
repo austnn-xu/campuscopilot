@@ -1,0 +1,4 @@
+{
+  "publicUrl": "",
+  "_comment": "Set publicUrl to the exact live https:// URL once the domain is attached and serving. The QR script refuses to run while this is empty, localhost, or a placeholder."
+}
