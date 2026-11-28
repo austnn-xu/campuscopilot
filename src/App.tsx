@@ -192,7 +192,9 @@ export default function App() {
       </header>
 
       <main id="main">
-        <section className="hero grain" id="top" data-scroll aria-labelledby="hero-title">
+        <div className="stage">
+        <div className="stage-pin">
+        <section className="hero grain" id="top" aria-labelledby="hero-title">
           <div className="hero-glow" aria-hidden="true" />
           <div className="hero-inner">
             <h1 id="hero-title" aria-label="The tutor that knows when to step back">
@@ -209,6 +211,7 @@ export default function App() {
               the student.
             </p>
           </div>
+          <div className="hero-bottom">
           <a className="play hero-late" href="#demo">
             <span>Try the learning loop · 1 min</span>
             <span className="play-btn" aria-hidden="true">
@@ -218,18 +221,20 @@ export default function App() {
           <p className="hero-foot hero-late">
             A student proposal for Ready. Set. Lead. 2026. Not a real school service. <a href="#pilot">See the pilot plan</a>
           </p>
+          </div>
         </section>
 
-        <section className="band grain" data-reveal data-stagger data-scroll aria-label="What Campus Copilot looks like in use">
-          <div className="float f1" aria-hidden="true" style={{ ['--depth' as string]: 60 }}>
+        <section className="band" aria-label="What Campus Copilot looks like in use">
+          <div className="band-bg grain" aria-hidden="true" />
+          <div className="float f1" aria-hidden="true" style={{ ['--depth' as string]: 60, ['--i' as string]: 0 }}>
             <p className="card-head"><span className="dot" />Copilot</p>
             <p>What could you do first to get x by itself?</p>
             <span className="tag">hint</span>
           </div>
-          <div className="float bubble f5" aria-hidden="true" style={{ ['--depth' as string]: 25 }}>
+          <div className="float bubble f5" aria-hidden="true" style={{ ['--depth' as string]: 25, ['--i' as string]: 1 }}>
             Can you just give me the answer to 3x + 5 = 20?
           </div>
-          <div className="float f2" aria-hidden="true" style={{ ['--depth' as string]: 90 }}>
+          <div className="float f2" aria-hidden="true" style={{ ['--depth' as string]: 90, ['--i' as string]: 2 }}>
             <p className="card-head"><span className="dot" />Teacher settings</p>
             <dl className="mini">
               <dt>Homework</dt><dd>Hints only</dd>
@@ -237,16 +242,18 @@ export default function App() {
               <dt>Tests</dt><dd>Off</dd>
             </dl>
           </div>
-          <div className="float f3" aria-hidden="true" style={{ ['--depth' as string]: 45 }}>
+          <div className="float f3" aria-hidden="true" style={{ ['--depth' as string]: 45, ['--i' as string]: 3 }}>
             <p className="card-head"><span className="dot dot-off" />Copilot off</p>
             <p className="eq-sm">4x + 3 = 19</p>
             <p className="solved">x = 4 · solved without help</p>
           </div>
-          <div className="float chip f4" aria-hidden="true" style={{ ['--depth' as string]: 70 }}>
+          <div className="float chip f4" aria-hidden="true" style={{ ['--depth' as string]: 70, ['--i' as string]: 4 }}>
             <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
             AI-use note added to project
           </div>
         </section>
+        </div>
+        </div>
 
         <section className="intro" data-reveal aria-labelledby="intro-title">
           <h2 id="intro-title" className="eyebrow">Why we’re proposing it</h2>

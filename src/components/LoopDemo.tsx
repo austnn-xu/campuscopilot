@@ -245,7 +245,7 @@ export function LoopDemo() {
         </span>
       </div>
 
-      <div className="demo-log" ref={logRef} role="log" aria-live="polite" aria-label="Simulated conversation" tabIndex={0}>
+      <div className="demo-log" data-lenis-prevent ref={logRef} role="log" aria-live="polite" aria-label="Simulated conversation" tabIndex={0}>
         {log.map((m) => (
           <p key={m.id} className={`msg msg-${m.from} ${m.tone ? `msg-${m.tone}` : ''}`}>
             {m.from === 'copilot' && (

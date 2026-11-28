@@ -1,10 +1,16 @@
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
+
 /*
- * Page motion, kept small and dependency-free.
+ * Page motion. Only dependency: Lenis, for wheel/trackpad smoothing.
  * - [data-reveal]  → gets .pre until it scrolls into view; children marked
  *                    [data-stagger] get an --i index for staggered delays.
  * - [data-scroll]  → gets --p (0 → 1) as it travels up through the viewport,
  *                    for parallax and scroll-linked fills. Only visible
  *                    elements are updated, once per frame.
+ * - .stage         → pins the hero while a window opens out of its glow and
+ *                    becomes the next scene (scroll-driven, eased).
+ * - Lenis          → slower, weighted wheel scrolling; touch stays native.
  * - header         → solid after the hero; hides on scroll down, returns on up.
  * - <details>      → open and close with a height animation.
  * Everything is skipped when the reader prefers reduced motion, and the page
@@ -88,6 +94,81 @@ function scrollProgress() {
   };
 }
 
+
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+
+/*
+ * The hero is pinned for a while. As you scroll: the words lift away, then the
+ * glow opens into a window that grows to fill the screen, revealing the next
+ * scene, whose cards then drop in. The stage releases into the page below.
+ */
+function stage() {
+  const el = document.querySelector<HTMLElement>('.stage');
+  const band = el?.querySelector<HTMLElement>('.band');
+  if (!el || !band || reduced()) return () => {};
+  document.documentElement.classList.add('has-stage');
+
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const vh = window.innerHeight;
+    const travel = el.offsetHeight - vh;
+    const s = clamp01((window.scrollY - el.offsetTop) / Math.max(1, travel));
+
+    const lift = easeOut(clamp01(s / 0.2));
+    const open = easeInOut(clamp01((s - 0.13) / 0.47));
+    const cards = clamp01((s - 0.4) / 0.34);
+    const hold = clamp01((s - 0.55) / 0.45);
+
+    // Window geometry in px: closed → a wide pill in the glow → full bleed.
+    // Height starts at ~half the width so it reads as a pill on phones too.
+    const W = band.clientWidth;
+    const H = band.clientHeight;
+    const w = W * open;
+    const h = Math.min(H, w * 0.5 + (H - w * 0.5) * open * open);
+    const top = Math.max(0, (H - h) / 2);
+    const left = Math.max(0, (W - w) / 2);
+    const r = (h / 2) * Math.pow(1 - open, 1.4);
+    band.style.clipPath =
+      open <= 0.001 ? 'inset(50% 50%)' : `inset(${top.toFixed(1)}px ${left.toFixed(1)}px round ${r.toFixed(1)}px)`;
+    band.style.visibility = open <= 0.001 ? 'hidden' : '';
+
+    el.style.setProperty('--lift', lift.toFixed(4));
+    el.style.setProperty('--open', open.toFixed(4));
+    el.style.setProperty('--cards', cards.toFixed(4));
+    el.style.setProperty('--hold', hold.toFixed(4));
+  };
+  const queue = () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+  update();
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  return () => {
+    window.removeEventListener('scroll', queue);
+    window.removeEventListener('resize', queue);
+    cancelAnimationFrame(frame);
+    document.documentElement.classList.remove('has-stage');
+  };
+}
+
+/* Weighted, slower wheel scrolling. Touch devices keep native momentum. */
+function smoothScroll() {
+  if (reduced()) return () => {};
+  const lenis = new Lenis({
+    lerp: 0.07,
+    wheelMultiplier: 0.8,
+    smoothWheel: true,
+    syncTouch: false,
+    anchors: true,
+    autoRaf: true,
+    allowNestedScroll: true,
+  });
+  return () => lenis.destroy();
+}
+
 function header() {
   const nav = document.querySelector<HTMLElement>('.nav');
   const hero = document.querySelector<HTMLElement>('.hero');
@@ -97,7 +178,11 @@ function header() {
   const update = () => {
     frame = 0;
     const y = window.scrollY;
-    const solid = y > hero.offsetHeight - nav.offsetHeight;
+    const st = document.querySelector<HTMLElement>('.has-stage .stage');
+    const threshold = st
+      ? st.offsetTop + (st.offsetHeight - window.innerHeight) * 0.42
+      : hero.offsetHeight - nav.offsetHeight;
+    const solid = y > threshold;
     nav.classList.toggle('is-solid', solid);
     // Hide while reading downward; bring back on any upward scroll or near the top.
     const hide = solid && y > last + 4 && !nav.contains(document.activeElement);
@@ -156,7 +241,7 @@ function accordions() {
 export function initMotion() {
   const root = document.documentElement;
   root.classList.add('js');
-  const cleanups = [reveals(), scrollProgress(), header(), accordions()];
+  const cleanups = [stage(), reveals(), scrollProgress(), header(), accordions(), smoothScroll()];
   // Start the hero sequence once fonts are in, so words don't reflow mid-animation.
   let started = false;
   const start = () => {
