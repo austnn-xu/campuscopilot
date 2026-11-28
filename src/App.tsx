@@ -212,6 +212,12 @@ export default function App() {
             </p>
           </div>
           <div className="hero-bottom">
+          <div className="scroll-cue hero-late" aria-hidden="true">
+            <span className="scroll-cue-label">
+              Scroll down
+              <i />
+            </span>
+          </div>
           <a className="play hero-late" href="#demo">
             <span>Try the learning loop · 1 min</span>
             <span className="play-btn" aria-hidden="true">
