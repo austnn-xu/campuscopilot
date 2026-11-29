@@ -270,9 +270,14 @@ export function LoopDemo() {
 
       <div className={`demo-controls ${typing ? 'is-waiting' : ''}`} key={stage} inert={typing}>
         {stage === 'start' && (
-          <button ref={firstAction} className="pill pill-dark" onClick={ask}>
-            Just give me the answer
-          </button>
+          <div className="start-row">
+            <button ref={firstAction} className="pill pill-pink start-btn" onClick={ask}>
+              Just give me the answer
+            </button>
+            <span className="start-cue" aria-hidden="true">
+              <span className="start-cue-arrow" /> Click here to start
+            </span>
+          </div>
         )}
 
         {stage === 'nudge' && (

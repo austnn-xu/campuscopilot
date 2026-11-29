@@ -169,6 +169,13 @@ mark {
 .pill-gold:hover {
   background: #f2dc9e;
 }
+.pill-pink {
+  background: #f2abbb;
+  color: var(--ink);
+}
+.pill-pink:hover {
+  background: #f6c0cc;
+}
 
 /* ---------- nav ---------- */
 .nav {
@@ -989,6 +996,66 @@ mark {
   display: grid;
   gap: 0.75rem;
   justify-items: start;
+}
+/* first step of the demo: make the one thing to do impossible to miss */
+.start-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+.start-btn {
+  font-weight: 500;
+}
+.start-cue {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #b4536a;
+}
+.start-cue-arrow {
+  display: inline-block;
+}
+.start-cue-arrow::before {
+  content: '←';
+}
+/* too narrow for the hint to sit beside the button: it wraps under it */
+.demo-controls {
+  container-type: inline-size;
+}
+@container (max-width: 25rem) {
+  .start-cue-arrow::before {
+    content: '↑';
+  }
+  .start-cue-arrow {
+    animation-name: start-nudge-up !important;
+  }
+}
+@keyframes start-nudge-up {
+  to {
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .start-btn {
+    animation: start-pulse 2.4s var(--ease) 1s infinite;
+  }
+  .start-cue-arrow {
+    animation: start-nudge 1.2s var(--ease) infinite alternate;
+  }
+}
+@keyframes start-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(242 171 187 / 70%);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 14px rgb(242 171 187 / 0%);
+  }
+}
+@keyframes start-nudge {
+  to {
+    transform: translateX(-5px);
+  }
 }
 .choices {
   border: 0;
