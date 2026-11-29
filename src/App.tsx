@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Cite } from './components/Cite';
 import { LoopDemo } from './components/LoopDemo';
+import { Rules } from './components/Rules';
 import { sources } from './sources';
 import { initMotion } from './motion';
 
@@ -33,28 +34,6 @@ function Mark() {
     </svg>
   );
 }
-
-const modes = [
-  {
-    id: 'homework',
-    label: 'Homework',
-    state: 'Hints only',
-    body: 'Hints, explanations and practice problems. Copilot will not write a finished answer you could hand in, and each session ends with a problem you solve on your own.',
-  },
-  {
-    id: 'projects',
-    label: 'Projects',
-    state: 'Teacher sets the rules',
-    body: 'The teacher lists what AI may be used for on each project. If Copilot gave you real help, such as ideas, text, code or a solution, you add a short note saying what it did and what you did.',
-    note: 'I used Copilot for two hints on how to structure my lab conclusion. The data analysis and writing are mine.',
-  },
-  {
-    id: 'tests',
-    label: 'Tests and quizzes',
-    state: 'Off',
-    body: 'Off by default. It is turned on only when a teacher designs a test around it, or when an approved accommodation calls for it.',
-  },
-] as const;
 
 const questions: { q: string; a: ReactNode }[] = [
   {
@@ -166,19 +145,6 @@ function words(text: string, offset: number) {
 }
 
 export default function App() {
-  const [mode, setMode] = useState<(typeof modes)[number]['id']>('homework');
-  const pickerRef = useRef<HTMLDivElement>(null);
-  const [pill, setPill] = useState<{ y: number; w: number; h: number } | null>(null);
-  useLayoutEffect(() => {
-    const measure = () => {
-      const btn = pickerRef.current?.querySelector<HTMLButtonElement>('button.is-on');
-      if (btn) setPill({ y: btn.offsetTop, w: btn.offsetWidth, h: btn.offsetHeight });
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    document.fonts?.ready.then(measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [mode]);
   useEffect(() => initMotion(), []);
   usePrintExpand();
 
@@ -436,50 +402,12 @@ export default function App() {
           </div>
         </section>
 
-        <section className="rules" data-reveal aria-labelledby="rules-title">
-          <div className="center-head">
-            <h2 id="rules-title">Homework, projects and tests</h2>
-          </div>
-          <div className="picker" role="tablist" aria-label="Assignment type" ref={pickerRef}>
-            {pill && (
-              <span
-                className="picker-pill"
-                aria-hidden="true"
-                style={{ transform: `translate(-50%, ${pill.y}px)`, width: pill.w, height: pill.h }}
-              />
-            )}
-            {modes.map((m) => (
-              <button
-                key={m.id}
-                role="tab"
-                id={`tab-${m.id}`}
-                aria-selected={mode === m.id}
-                aria-controls={`panel-${m.id}`}
-                className={mode === m.id ? 'is-on' : ''}
-                onClick={() => setMode(m.id)}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-          {modes.map((m) => (
-            <div
-              key={m.id}
-              role="tabpanel"
-              id={`panel-${m.id}`}
-              aria-labelledby={`tab-${m.id}`}
-              className={`mode-card ${mode === m.id ? 'is-on' : ''}`}
-              hidden={mode !== m.id}
-            >
-              <p className="mode-state">{m.label}: {m.state}</p>
-              <p>{m.body}</p>
-              {'note' in m && <p className="note-card">“{m.note}”</p>}
-            </div>
-          ))}
+        <Rules />
+        <div className="never-wrap" data-reveal>
           <p className="never">
             Copilot never grades, places, disciplines or accuses a student. People make those calls.
           </p>
-        </section>
+        </div>
 
         <section className="faq" id="questions" data-reveal aria-labelledby="faq-title">
           <h2 id="faq-title">Questions we expect</h2>

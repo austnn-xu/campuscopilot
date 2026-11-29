@@ -1139,62 +1139,152 @@ mark {
   display: none;
 }
 
-/* ---------- rules picker ---------- */
+/* ---------- rules: homework → projects → tests, pinned and scrolled through ----------
+   Without .is-pinned (reduced motion, print) it's a plain tab picker. Each
+   mode retints the section: paper, then blush, then lights off for tests. */
 .rules {
-  max-width: 40rem;
+  --r-bg: var(--paper);
+  --r-ink: var(--ink);
+  --r-ink-2: var(--ink-2);
+  --r-ink-3: var(--ink-3);
+  --r-line: var(--line);
+  background: var(--r-bg);
+  color: var(--r-ink);
+  transition:
+    background-color 0.9s var(--ease),
+    color 0.9s var(--ease);
+}
+.rules[data-mode='projects'] {
+  --r-bg: #f6e7e1;
+  --r-line: #e9d3ca;
+}
+.rules[data-mode='tests'] {
+  --r-bg: var(--night);
+  --r-ink: var(--ivory);
+  --r-ink-2: rgb(243 236 220 / 72%);
+  --r-ink-3: rgb(243 236 220 / 48%);
+  --r-line: rgb(243 236 220 / 16%);
+}
+.rules-inner {
+  max-width: 70rem;
   margin: 0 auto;
   padding: clamp(4rem, 9vw, 6.5rem) 1.25rem;
-  text-align: center;
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
 }
-.picker {
-  display: inline-grid;
-  justify-items: center;
-  gap: 0.35rem;
+@media (min-width: 52rem) {
+  .rules-inner {
+    grid-template-columns: 1fr 1.05fr;
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+  /* deck on the left of its column, the big numeral free on the right */
+  .is-pinned .rule-card {
+    margin-left: 0;
+  }
+  .rule-num {
+    right: -0.02em;
+  }
+}
+.rules-eyebrow {
+  font: 500 0.82rem var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--r-ink-3);
+  margin-bottom: 0.7rem;
+  transition: color 0.9s var(--ease);
+}
+.rules h2 {
+  font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   margin-bottom: 1.75rem;
 }
-.picker button {
+
+/* the numbered rail */
+.rule-steps {
+  display: grid;
+}
+.rule-step {
   position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  min-height: 46px;
-  padding: 0.35rem 1.3rem;
-  border-radius: 999px;
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  align-items: baseline;
+  width: 100%;
+  padding: 0.95rem 0 1.05rem;
   border: 0;
-  background: transparent;
-  color: var(--ink-3);
-  font-size: 0.95rem;
-  transition: color 0.35s var(--ease);
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--r-ink-3);
+  cursor: pointer;
+  transition: color 0.45s var(--ease);
 }
-.picker button:hover,
-.picker button.is-on {
-  color: var(--ink);
+.rule-step:hover,
+.rule-step.is-on {
+  color: var(--r-ink);
 }
-.picker {
-  position: relative;
+.rs-num {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
 }
-.picker-pill {
+.rs-label {
+  display: block;
+  font: 400 1.45rem/1.2 var(--serif);
+  letter-spacing: -0.01em;
+}
+.rs-state {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.88rem;
+  color: var(--r-ink-3);
+  transition: color 0.45s var(--ease);
+}
+.rule-step.is-on .rs-state {
+  color: var(--r-ink-2);
+}
+.rs-bar {
   position: absolute;
-  top: 0;
-  left: 50%;
-  border-radius: 999px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  transition:
-    transform 0.5s var(--spring),
-    width 0.5s var(--spring);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--r-line);
+  transition: background-color 0.9s var(--ease);
+}
+.rs-bar i {
+  display: block;
+  height: 2px;
+  margin-top: -0.5px;
+  background: var(--r-ink);
+  transform-origin: left;
+  /* fills as you scroll through this step */
+  transform: scaleX(clamp(0, calc(var(--s, 0) - var(--i, 0)), 1));
+}
+.rules:not(.is-pinned) .rs-bar i {
+  transform: scaleX(0);
+  transition: transform 0.6s var(--out);
+}
+.rules:not(.is-pinned) .rule-step.is-on .rs-bar i {
+  transform: scaleX(1);
+}
+
+/* what each mode means: all stacked in one cell so the column never jumps */
+.rule-bodies {
+  display: grid;
+  margin-top: 1.5rem;
 }
 .mode-card {
+  grid-area: 1 / 1;
   text-align: left;
-  color: var(--ink-2);
-  font-size: 0.97rem;
-  max-width: 32rem;
-  margin: 0 auto;
+  color: var(--r-ink-2);
+  font-size: 1rem;
+  max-width: 29rem;
+  transition: color 0.9s var(--ease);
 }
 .mode-state {
   font: 400 1.35rem var(--serif);
-  color: var(--ink);
+  color: var(--r-ink);
   margin-bottom: 0.5rem;
 }
 .note-card {
@@ -1205,8 +1295,362 @@ mark {
   font: italic 400 1rem/1.45 var(--serif);
   color: var(--ink);
 }
+.is-pinned .mode-card[hidden] {
+  display: block;
+  visibility: hidden;
+}
+/* the step rail and the card already say these; keep them for screen readers */
+.is-pinned .mode-state,
+.is-pinned .mode-card .note-card {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the card deck */
+.rule-stage {
+  position: relative;
+  height: clamp(18rem, 46vh, 21.5rem);
+}
+.rule-num {
+  position: absolute;
+  right: -0.04em;
+  top: 50%;
+  z-index: 0;
+  translate: 0 -58%;
+  font: 400 clamp(9rem, 20vw, 17rem)/1 var(--serif);
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--r-line);
+  pointer-events: none;
+  transition: -webkit-text-stroke-color 0.9s var(--ease);
+}
+.rule-card {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100%, 25rem);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1.35rem 1.45rem;
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow:
+    0 2px 4px rgb(28 25 21 / 6%),
+    0 34px 60px -26px rgb(28 25 21 / 38%);
+  transform-origin: 50% 0;
+}
+.is-pinned .rule-card {
+  /* rise in with a tilt, then sink back into the deck as later cards land */
+  /* waiting cards sit fully below the screen and fade up as they rise */
+  transform:
+    translateY(calc((1 - var(--e, 1)) * 90vh))
+    rotate(calc((1 - var(--e, 1)) * 12deg))
+    translateY(calc(var(--x, 0) * -7%))
+    scale(calc(1 - var(--x, 0) * 0.075));
+  opacity: clamp(0, calc(var(--e, 1) * 2.5), 1);
+  filter: brightness(calc(1 - var(--x, 0) * 0.1));
+  will-change: transform;
+}
+.rules:not(.is-pinned) .rule-stage {
+  height: auto;
+  min-height: 18rem;
+  display: grid;
+}
+.rules:not(.is-pinned) .rule-card {
+  position: relative;
+  min-height: 18rem;
+  margin: 0 auto;
+}
+.rules:not(.is-pinned) .rule-card:not(.is-on) {
+  display: none;
+}
+.rule-card .card-head {
+  margin-bottom: 0.8rem;
+}
+
+/* homework: a hint, not an answer */
+.rc-chat {
+  display: grid;
+  gap: 0.6rem;
+}
+.rc-bubble {
+  max-width: 88%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 16px;
+  font-size: 0.93rem;
+  line-height: 1.45;
+}
+.rc-me {
+  justify-self: end;
+  background: var(--ink);
+  color: var(--ivory);
+  border-bottom-right-radius: 5px;
+}
+.rc-bot {
+  background: var(--panel);
+  border-bottom-left-radius: 5px;
+}
+.rc-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rc-foot .steps-dots {
+  margin-top: 0;
+}
+.rc-chip {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--hl);
+  font-size: 0.75rem;
+}
+
+/* projects: the teacher's list, and the student's note */
+.rc-rules {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.93rem;
+}
+.rc-rules li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.rc-rules li::before {
+  content: '✓';
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: none;
+  border-radius: 50%;
+  background: #dcebd5;
+  color: #2f5a2a;
+  font-size: 0.72rem;
+}
+.rc-rules li.no {
+  color: var(--ink-3);
+}
+.rc-rules li.no::before {
+  content: '✕';
+  background: #f6dcdc;
+  color: #8f2f2f;
+}
+.rc-note {
+  margin: auto 0 0;
+  padding: 0.8rem 0.95rem;
+  border-radius: 14px;
+  background: var(--hl);
+  font: italic 400 0.95rem/1.45 var(--serif);
+}
+.rc-note span {
+  display: block;
+  margin-bottom: 0.25rem;
+  font: 500 0.66rem var(--sans);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* tests: lights off */
+.rule-card-tests {
+  background: #211d17;
+  color: var(--ivory);
+  box-shadow:
+    0 0 0 1px rgb(243 236 220 / 10%),
+    0 34px 70px -24px rgb(0 0 0 / 70%);
+}
+.rule-card-tests .card-head {
+  color: rgb(243 236 220 / 55%);
+}
+.rule-card-tests .dot-off {
+  box-shadow: inset 0 0 0 1.5px rgb(243 236 220 / 55%);
+}
+.rc-off {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.3rem;
+  text-align: center;
+}
+.rc-lock {
+  width: 46px;
+  height: 46px;
+  margin-bottom: 0.6rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  overflow: visible;
+}
+.rc-off-title {
+  font: 400 1.9rem/1.1 var(--serif);
+  letter-spacing: -0.01em;
+}
+.rc-off-sub {
+  font-size: 0.9rem;
+  color: rgb(243 236 220 / 60%);
+}
+
+/* the pin itself */
+.rules.is-pinned {
+  height: 340svh;
+}
+.is-pinned .rules-pane {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+}
+.is-pinned .rules-inner {
+  width: 100%;
+  padding-top: 4.5rem;
+  padding-bottom: 2rem;
+}
+
+/* phones: story-style bars across the top, card below */
+@media (max-width: 51.99rem) {
+  .rules h2 {
+    margin-bottom: 1.1rem;
+  }
+  .rule-steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+  .rule-step {
+    grid-template-columns: 1fr;
+    padding: 0.7rem 0 0.2rem;
+  }
+  .rs-num,
+  .rs-state {
+    display: none;
+  }
+  .rs-label {
+    font: 500 0.8rem/1.25 var(--sans);
+    letter-spacing: 0;
+  }
+  .rs-bar {
+    top: 0;
+    bottom: auto;
+    height: 3px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .rs-bar i {
+    height: 3px;
+    margin-top: 0;
+  }
+  .rule-bodies {
+    margin-top: 0.9rem;
+  }
+  .mode-card {
+    font-size: 0.93rem;
+  }
+  .is-pinned .rules-inner {
+    gap: 1.4rem;
+    align-content: start;
+  }
+  .is-pinned .rules-pane {
+    align-items: start;
+  }
+  .rule-stage {
+    height: 15.5rem;
+  }
+  .rule-card {
+    width: min(100%, 22rem);
+    padding: 1.1rem 1.2rem;
+  }
+  .rule-num {
+    font-size: 8.5rem;
+  }
+  .rule-card .card-head {
+    margin-bottom: 0.6rem;
+  }
+  .rc-chat {
+    gap: 0.45rem;
+  }
+  .rc-bubble {
+    padding: 0.5rem 0.75rem;
+  }
+  .rc-bubble,
+  .rc-rules {
+    font-size: 0.84rem;
+  }
+  .rc-rules {
+    gap: 0.35rem;
+  }
+  /* two rules make the point on a phone */
+  .rc-rules li:nth-child(2) {
+    display: none;
+  }
+  .rc-note {
+    font-size: 0.84rem;
+    padding: 0.55rem 0.75rem;
+  }
+  .rc-off-title {
+    font-size: 1.6rem;
+  }
+  .rc-lock {
+    width: 38px;
+    height: 38px;
+  }
+}
+/* short phones (SE and friends): tighten everything so the pane still fits */
+@media (max-width: 51.99rem) and (max-height: 700px) {
+  .rules-eyebrow {
+    display: none;
+  }
+  .is-pinned .rules-inner {
+    padding-top: 3.75rem;
+    gap: 1rem;
+  }
+  .rules h2 {
+    font-size: 1.55rem;
+    margin-bottom: 0.8rem;
+  }
+  .mode-card {
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+  .rule-bodies {
+    margin-top: 0.7rem;
+  }
+  .rule-stage {
+    height: 13rem;
+  }
+  .rule-card {
+    padding: 0.95rem 1.05rem;
+  }
+  .rc-bubble,
+  .rc-rules,
+  .rc-note {
+    font-size: 0.8rem;
+  }
+  .rc-note span {
+    display: none;
+  }
+}
+
+.never-wrap {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 6vw, 4rem) 1.25rem 0;
+  text-align: center;
+}
 .never {
-  margin-top: 2.5rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--line);
   font-size: 0.9rem;
@@ -1739,6 +2183,35 @@ html.lenis {
 .mode-card.is-on {
   animation: rise-in 0.6s var(--out) both;
 }
+@media (prefers-reduced-motion: no-preference) {
+  /* the big outline numeral rolls up to the new number */
+  .rule-num {
+    animation: num-in 0.9s var(--out) both;
+  }
+  /* the shackle drops and the lock clicks shut as the tests card lands */
+  .rule-card-tests.is-on .rc-lock path {
+    animation: shackle 0.7s var(--spring) 0.25s both;
+  }
+  .rule-card-tests.is-on .rc-lock {
+    animation: lock-click 0.35s var(--ease) 0.75s both;
+  }
+}
+@keyframes num-in {
+  from {
+    opacity: 0;
+    transform: translateY(18%);
+  }
+}
+@keyframes shackle {
+  from {
+    transform: translateY(-4px);
+  }
+}
+@keyframes lock-click {
+  50% {
+    transform: scale(1.12);
+  }
+}
 
 /* nav: solid after the hero, tucks away while reading down */
 .nav {
@@ -1949,7 +2422,9 @@ html.lenis {
   .play,
   .band,
   .demo,
-  .picker,
+  .rule-stage,
+  .rule-steps,
+  .rules-eyebrow,
   .skip,
   .scroll-cue,
   .footer button {
@@ -2038,6 +2513,43 @@ html.lenis {
   .mode-card[hidden] {
     display: block !important;
     margin-bottom: 1rem;
+  }
+  /* rules: no pin, no tint, every mode written out in order */
+  .rules,
+  .rules[data-mode] {
+    --r-bg: transparent;
+    --r-ink: var(--ink);
+    --r-ink-2: var(--ink-2);
+    --r-ink-3: var(--ink-3);
+    --r-line: var(--line);
+  }
+  .rules.is-pinned {
+    height: auto !important;
+  }
+  .is-pinned .rules-pane {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .rules-inner {
+    display: block;
+  }
+  .rule-bodies {
+    display: block;
+  }
+  .mode-card,
+  .is-pinned .mode-card[hidden] {
+    visibility: visible !important;
+    margin-bottom: 1rem;
+  }
+  .is-pinned .mode-state,
+  .is-pinned .mode-card .note-card {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
   }
   .row,
   .faq-list details,

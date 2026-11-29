@@ -155,9 +155,17 @@ function stage() {
 }
 
 /* Weighted, slower wheel scrolling. Touch devices keep native momentum. */
+let lenis: Lenis | null = null;
+
+/* Scroll the page to y, gliding through Lenis when it's running. */
+export function scrollToY(y: number) {
+  if (lenis) lenis.scrollTo(y, { duration: 1.2 });
+  else window.scrollTo({ top: y, behavior: reduced() ? 'auto' : 'smooth' });
+}
+
 function smoothScroll() {
   if (reduced()) return () => {};
-  const lenis = new Lenis({
+  lenis = new Lenis({
     lerp: 0.07,
     wheelMultiplier: 0.8,
     smoothWheel: true,
@@ -166,7 +174,10 @@ function smoothScroll() {
     autoRaf: true,
     allowNestedScroll: true,
   });
-  return () => lenis.destroy();
+  return () => {
+    lenis?.destroy();
+    lenis = null;
+  };
 }
 
 function header() {
