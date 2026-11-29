@@ -15,9 +15,21 @@ function usePrintExpand() {
 
 function Mark() {
   return (
+    // Disc with the C and dot cut out, so the page shows through (dark on the
+    // hero, light once the nav turns solid).
     <svg className="mark" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="9" cy="14.5" r="5" />
-      <circle cx="17.5" cy="6.5" r="2.2" className="mark-fade" />
+      <mask id="mark-cut">
+        <rect width="24" height="24" fill="#fff" />
+        <path
+          d="M14.59 8.74A4.61 4.61 0 1 0 14.59 15.26"
+          fill="none"
+          stroke="#000"
+          strokeWidth="1.92"
+          strokeLinecap="round"
+        />
+        <circle cx="16.7" cy="12" r="1.05" fill="#000" />
+      </mask>
+      <circle cx="12" cy="12" r="12" mask="url(#mark-cut)" />
     </svg>
   );
 }
