@@ -1155,15 +1155,30 @@ mark {
    dim and the letters light up, so LEARN reads down the left edge. Without
    .is-pinned (reduced motion, print) it's a plain list with captions. */
 .learn {
-  color: var(--ivory);
-  background: var(--night);
+  color: var(--ink);
+  background: #e2c3a6;
   overflow: clip;
 }
-/* The glow sits on the pane, so it stays put while the section is pinned. */
+/* Same warm sand-to-pink wash and grain as the scene under the hero. It sits
+   on the pane, so it stays put while the section is pinned. */
 .learn-pane {
+  position: relative;
+  isolation: isolate;
   background:
-    radial-gradient(ellipse 60% 70% at 8% 55%, rgb(201 152 72 / 34%), rgb(201 152 72 / 10%) 55%, transparent 80%),
-    radial-gradient(ellipse 45% 45% at 100% 100%, rgb(160 118 52 / 24%), transparent 75%);
+    repeating-linear-gradient(104deg, rgb(255 255 255 / 7%) 0 1px, transparent 1px 5px),
+    radial-gradient(ellipse 60% 80% at 18% 40%, #ddd3c0, transparent 70%),
+    radial-gradient(ellipse 55% 75% at 85% 55%, #df9874, transparent 70%),
+    linear-gradient(105deg, #d6ccb9 0%, #e5d3b4 38%, #e4b08e 68%, #d88f72 100%);
+}
+.learn-pane::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('./grain.png');
+  background-size: 192px 192px;
+  opacity: 0.3;
+  pointer-events: none;
+  z-index: -1;
 }
 .learn-inner {
   max-width: 70rem;
@@ -1179,7 +1194,8 @@ mark {
 }
 .learn-head p {
   margin-top: 0.5rem;
-  color: rgb(243 236 220 / 60%);
+  font-size: 0.97rem;
+  color: var(--ink-2);
 }
 .learn-list {
   list-style: none;
@@ -1190,12 +1206,11 @@ mark {
 }
 .learn-word {
   font: 400 clamp(3.2rem, 2rem + 6vw, 6rem) / 0.95 var(--serif);
-  font-optical-sizing: auto;
   letter-spacing: -0.035em;
   white-space: nowrap;
 }
 .lw-first {
-  color: var(--gold);
+  color: var(--ink);
   transition:
     text-shadow 0.8s var(--ease),
     color 0.8s var(--ease);
@@ -1207,7 +1222,8 @@ mark {
 .learn-cap {
   margin-top: 0.4rem;
   max-width: 30rem;
-  color: rgb(243 236 220 / 72%);
+  font-size: 0.97rem;
+  color: var(--ink-2);
 }
 .learn-side {
   display: none;
@@ -1245,17 +1261,19 @@ mark {
 }
 .is-pinned .lw-rest {
   clip-path: inset(-0.2em calc((1 - var(--w, 0)) * 100%) -0.2em 0);
-  color: rgb(243 236 220 / 34%);
+  color: rgb(28 25 21 / 30%);
 }
 .is-pinned .learn-item.is-on .lw-rest {
-  color: var(--ivory);
+  color: var(--ink);
 }
+/* At the end the words drop back and the letters turn white, so LEARN
+   reads down the left edge. */
 .is-done .lw-first {
-  color: #f6dd96;
-  text-shadow: 0 0 0.4em rgb(233 207 135 / 55%);
+  color: #fff;
+  text-shadow: 0 0 0.35em rgb(255 255 255 / 55%), 0 2px 18px rgb(150 70 40 / 25%);
 }
 .is-done .lw-rest {
-  color: rgb(243 236 220 / 22%);
+  color: rgb(28 25 21 / 22%);
 }
 
 .is-pinned .learn-side {
@@ -1285,8 +1303,9 @@ mark {
 }
 .ld-cap {
   max-width: 24rem;
-  font: 400 clamp(1.25rem, 1rem + 0.8vw, 1.6rem) / 1.3 var(--serif);
-  letter-spacing: -0.01em;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--ink-2);
   text-wrap: pretty;
 }
 .learn-moment {
@@ -1296,7 +1315,7 @@ mark {
   border-radius: 18px;
   background: var(--card);
   color: var(--ink);
-  box-shadow: 0 18px 50px -18px rgb(0 0 0 / 60%);
+  box-shadow: var(--shadow);
 }
 .lm-who {
   display: flex;
@@ -1384,7 +1403,7 @@ mark {
     gap: 0.75rem;
   }
   .is-pinned .ld-cap {
-    font-size: 1.15rem;
+    font-size: 0.97rem;
   }
   .is-pinned .learn-moment {
     padding: 0.8rem 1rem 0.9rem;
@@ -2776,6 +2795,9 @@ html.lenis {
     background: none;
     color: var(--ink);
   }
+  .learn-pane::after {
+    display: none;
+  }
   .learn.is-pinned {
     height: auto;
   }
@@ -2806,7 +2828,7 @@ html.lenis {
     font-size: 26pt;
   }
   .lw-first {
-    color: #8a6a1c !important;
+    color: var(--ink) !important;
     opacity: 1 !important;
     text-shadow: none !important;
   }

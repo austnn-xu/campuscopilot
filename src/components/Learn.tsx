@@ -112,7 +112,7 @@ export function Learn() {
 
   return (
     <section
-      className={`learn grain ${pinned ? 'is-pinned' : ''} ${done ? 'is-done' : ''}`}
+      className={`learn ${pinned ? 'is-pinned' : ''} ${done ? 'is-done' : ''}`}
       id="learn"
       aria-labelledby="learn-title"
       ref={rootRef}
@@ -151,7 +151,7 @@ export function Learn() {
             ))}
             <div className={`learn-detail learn-end ${done ? 'is-on' : ''}`}>
               <p className="ld-cap">That’s the whole loop, start to finish. Try it on one homework problem.</p>
-              <a className="pill pill-gold" href="#demo" tabIndex={done ? 0 : -1}>
+              <a className="pill pill-dark" href="#demo" tabIndex={done ? 0 : -1}>
                 Try it yourself
               </a>
             </div>
