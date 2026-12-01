@@ -476,9 +476,6 @@ export default function App() {
           <p className="footer-title">Jericho</p>
           <p className="footer-title">Austin Xu and Aidan Shu</p>
           <p>Ready. Set. Lead. 2026 · Technology Division</p>
-          <button className="pill pill-gold" onClick={() => window.print()}>
-            Print a paper version
-          </button>
         </div>
         <div className="footer-base">
           <p>A student proposal. The demo is simulated, and Campus Copilot is not a real school service.</p>
