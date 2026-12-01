@@ -1266,12 +1266,8 @@ mark {
 .is-pinned .learn-item.is-on .lw-rest {
   color: var(--ink);
 }
-/* At the end the words drop back and the letters turn white, so LEARN
+/* At the end the words drop back and the letters stay black, so LEARN
    reads down the left edge. */
-.is-done .lw-first {
-  color: #fff;
-  text-shadow: 0 0 0.35em rgb(255 255 255 / 55%), 0 2px 18px rgb(150 70 40 / 25%);
-}
 .is-done .lw-rest {
   color: rgb(28 25 21 / 22%);
 }
