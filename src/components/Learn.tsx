@@ -57,6 +57,9 @@ export const learnSteps: { word: string; caption: string; moment: ReactNode }[] 
 ];
 
 const N = learnSteps.length;
+/* The three stages of the loop, and which stage each LEARN step belongs to. */
+export const phases = ['Nudge', 'Try', 'Transfer'] as const;
+export const phaseOf = [0, 0, 1, 1, 2];
 /* Scroll distance (in steps) one word takes to write itself out. */
 const WRITE = 0.45;
 /* Extra steps of scroll after the last word, for the closing state. */
@@ -121,7 +124,25 @@ export function Learn() {
         <div className="learn-inner">
           <div className="learn-head">
             <h2 id="learn-title">Every session, five steps</h2>
-            <p>Read the first letters down.</p>
+            <p>Three stages: Nudge, Try, Transfer. Read the first letters down.</p>
+            <ol className="learn-phases" aria-label="Stages">
+              {phases.map((ph, k) => {
+                const on = !pinned || done || phaseOf[active] === k;
+                return (
+                  <li
+                    key={ph}
+                    className={on ? 'is-on' : ''}
+                    aria-current={pinned && !done && phaseOf[active] === k ? 'step' : undefined}
+                    style={{ ['--span' as string]: phaseOf.filter((x) => x === k).length }}
+                  >
+                    <span className="lp-name">{ph}</span>
+                    <span className="lp-letters" aria-hidden="true">
+                      {learnSteps.filter((_, i) => phaseOf[i] === k).map((st) => st.word[0]).join(' ')}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
 
           <ol className="learn-list" aria-label="The five steps">

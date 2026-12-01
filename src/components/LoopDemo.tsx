@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 /*
- * Simulated Lead → Explain → Attempt → Review → Nail interaction.
+ * Simulated Nudge → Try → Transfer interaction, in LEARN's five steps:
+ * Lead, Explain (nudge) → Attempt, Review (try) → Nail (transfer).
  * Every line below is fixed, local content. Nothing is sent anywhere:
  * no LLM, no backend, no analytics, no storage.
  */
@@ -24,6 +25,13 @@ const NUDGE_HINTS = [
   'Adding is undone by subtracting. Do it to both sides so the equation stays balanced.',
 ];
 const STEPS = ['Lead', 'Explain', 'Attempt', 'Review', 'Nail'];
+/* LEARN's five steps grouped into the loop's three stages. */
+const PHASES = [
+  { name: 'Nudge', steps: [0, 1] },
+  { name: 'Try', steps: [2, 3] },
+  { name: 'Transfer', steps: [4] },
+];
+const PHASE_OF = [0, 0, 1, 1, 2];
 
 function parseAnswer(raw: string): number | null {
   const cleaned = raw.replace(/\s+/g, '').replace(/^x=/i, '').replace(/^3x=/i, '');
@@ -220,15 +228,22 @@ export function LoopDemo() {
   return (
     <div className={`demo ${solo ? 'is-solo' : ''}`} data-stage={stage}>
       <div className="demo-top">
-        <ol className="demo-steps" aria-label="Learning loop: LEARN">
-          {STEPS.map((p, i) => (
-            <li
-              key={p}
-              className={i === phase ? 'is-now' : i < phase ? 'is-past' : ''}
-              aria-current={i === phase ? 'step' : undefined}
-            >
-              <span className="ds-first">{p[0]}</span>
-              <span className="ds-rest">{p.slice(1)}</span>
+        <ol className="demo-steps" aria-label="Learning loop: Nudge, Try, Transfer">
+          {PHASES.map((ph, k) => (
+            <li key={ph.name} className={`demo-phase ${k === PHASE_OF[phase] ? 'is-now' : ''}`}>
+              <span className="dp-name">{ph.name}</span>
+              <ol className="dp-steps">
+                {ph.steps.map((i) => (
+                  <li
+                    key={STEPS[i]}
+                    className={i === phase ? 'is-now' : i < phase ? 'is-past' : ''}
+                    aria-current={i === phase ? 'step' : undefined}
+                  >
+                    <span className="ds-first">{STEPS[i][0]}</span>
+                    <span className="ds-rest">{STEPS[i].slice(1)}</span>
+                  </li>
+                ))}
+              </ol>
             </li>
           ))}
         </ol>
