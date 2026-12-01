@@ -16,8 +16,8 @@ npm run build      # type-check + production build to dist/
 npm run preview    # serve dist/ at http://localhost:4173
 ```
 
-Content lives in `src/App.tsx` (page sections), `src/components/LoopDemo.tsx` (the Nudge → Try →
-Transfer demo) and `src/sources.ts` (citations — every statistic on the page links to one of these).
+Content lives in `src/App.tsx` (page sections), `src/components/LoopDemo.tsx` (the LEARN demo:
+Lead, Explain, Attempt, Review, Nail), `src/components/Learn.tsx` (the pinned LEARN section) and `src/sources.ts` (citations — every statistic on the page links to one of these).
 
 ## Deploy to GitHub Pages
 

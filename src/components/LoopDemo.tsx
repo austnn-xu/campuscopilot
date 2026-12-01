@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 /*
- * Simulated Nudge → Try → Transfer interaction.
+ * Simulated Lead → Explain → Attempt → Review → Nail interaction.
  * Every line below is fixed, local content. Nothing is sent anywhere:
  * no LLM, no backend, no analytics, no storage.
  */
@@ -10,20 +10,20 @@ type Stage = 'start' | 'nudge' | 'why' | 'subtract' | 'divide' | 'transfer' | 'd
 type Msg = { id: number; from: 'student' | 'copilot' | 'system'; text: string; tone?: 'ok' | 'retry' };
 type Draft = Omit<Msg, 'id'>;
 
-const PHASE: Record<Stage, 0 | 1 | 2> = {
+const PHASE: Record<Stage, 0 | 1 | 2 | 3 | 4> = {
   start: 0,
   nudge: 0,
-  why: 0,
-  subtract: 1,
-  divide: 1,
-  transfer: 2,
-  done: 2,
+  why: 1,
+  subtract: 2,
+  divide: 3,
+  transfer: 4,
+  done: 4,
 };
 const NUDGE_HINTS = [
   'Look at what is attached to 3x: a “+ 5”.',
   'Adding is undone by subtracting. Do it to both sides so the equation stays balanced.',
 ];
-const STEPS = ['Nudge', 'Try', 'Transfer'];
+const STEPS = ['Lead', 'Explain', 'Attempt', 'Review', 'Nail'];
 
 function parseAnswer(raw: string): number | null {
   const cleaned = raw.replace(/\s+/g, '').replace(/^x=/i, '').replace(/^3x=/i, '');
@@ -220,14 +220,15 @@ export function LoopDemo() {
   return (
     <div className={`demo ${solo ? 'is-solo' : ''}`} data-stage={stage}>
       <div className="demo-top">
-        <ol className="demo-steps" aria-label="Learning loop" style={{ ['--step' as string]: phase }}>
+        <ol className="demo-steps" aria-label="Learning loop: LEARN">
           {STEPS.map((p, i) => (
             <li
               key={p}
               className={i === phase ? 'is-now' : i < phase ? 'is-past' : ''}
               aria-current={i === phase ? 'step' : undefined}
             >
-              {p}
+              <span className="ds-first">{p[0]}</span>
+              <span className="ds-rest">{p.slice(1)}</span>
             </li>
           ))}
         </ol>

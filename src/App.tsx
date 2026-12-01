@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { Cite } from './components/Cite';
 import { LoopDemo } from './components/LoopDemo';
 import { Rules } from './components/Rules';
+import { Learn } from './components/Learn';
 import { sources } from './sources';
 import { initMotion } from './motion';
 
@@ -161,6 +162,7 @@ export default function App() {
         </a>
         <nav aria-label="Sections">
           <a href="#how">How it works</a>
+          <a href="#learn">LEARN</a>
           <a href="#questions">Questions</a>
           <a href="#pilot">Pilot</a>
           <a className="pill pill-light" href="#demo">
@@ -351,6 +353,8 @@ export default function App() {
             One study can’t prove our design works, which is why we propose a pilot.
           </figcaption>
         </figure>
+
+        <Learn />
 
         <section className="demo-section" id="demo" data-reveal aria-labelledby="demo-title">
           <div className="center-head">

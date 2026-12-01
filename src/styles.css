@@ -871,36 +871,47 @@ mark {
   gap: 1rem;
 }
 .demo-steps {
-  position: relative;
   display: flex;
+  gap: 0.15rem;
   list-style: none;
   padding: 0;
   margin: 0;
   font-size: 0.78rem;
 }
-.demo-steps::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 4.75rem;
-  border-radius: 999px;
-  background: var(--ink);
-  transform: translateX(calc(var(--step, 0) * 4.75rem));
-  transition: transform 0.55s var(--spring);
-}
+/* Each step shows its letter; the current one writes out its whole word. */
 .demo-steps li {
-  position: relative;
-  width: 4.75rem;
-  padding: 0.3rem 0;
-  text-align: center;
+  display: flex;
+  align-items: baseline;
+  padding: 0.3rem 0.62rem;
+  border-radius: 999px;
   color: var(--ink-3);
-  transition: color 0.4s var(--ease);
+  transition:
+    background-color 0.45s var(--ease),
+    color 0.4s var(--ease);
+}
+.ds-first {
+  font-weight: 600;
+}
+.ds-rest {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    max-width 0.55s var(--out),
+    opacity 0.35s var(--ease);
 }
 .demo-steps li.is-past {
   color: var(--ink-2);
 }
 .demo-steps li.is-now {
+  background: var(--ink);
   color: var(--ivory);
+}
+.demo-steps li.is-now .ds-rest {
+  max-width: 5em;
+  opacity: 1;
 }
 .demo-reset {
   background: none;
@@ -1137,6 +1148,251 @@ mark {
 }
 .paper-walkthrough {
   display: none;
+}
+
+/* ---------- LEARN: the five steps as a pinned acrostic ----------
+   Scrolling writes each word out of its gold letter. At the end the words
+   dim and the letters light up, so LEARN reads down the left edge. Without
+   .is-pinned (reduced motion, print) it's a plain list with captions. */
+.learn {
+  color: var(--ivory);
+  background: var(--night);
+  overflow: clip;
+}
+/* The glow sits on the pane, so it stays put while the section is pinned. */
+.learn-pane {
+  background:
+    radial-gradient(ellipse 60% 70% at 8% 55%, rgb(201 152 72 / 34%), rgb(201 152 72 / 10%) 55%, transparent 80%),
+    radial-gradient(ellipse 45% 45% at 100% 100%, rgb(160 118 52 / 24%), transparent 75%);
+}
+.learn-inner {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: clamp(4.5rem, 10vw, 7rem) 1.25rem;
+  display: grid;
+  gap: 2rem;
+}
+.learn-head h2 {
+  font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.learn-head p {
+  margin-top: 0.5rem;
+  color: rgb(243 236 220 / 60%);
+}
+.learn-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.4rem;
+}
+.learn-word {
+  font: 400 clamp(3.2rem, 2rem + 6vw, 6rem) / 0.95 var(--serif);
+  font-optical-sizing: auto;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.lw-first {
+  color: var(--gold);
+  transition:
+    text-shadow 0.8s var(--ease),
+    color 0.8s var(--ease);
+}
+.lw-rest {
+  display: inline-block;
+  transition: color 0.6s var(--ease);
+}
+.learn-cap {
+  margin-top: 0.4rem;
+  max-width: 30rem;
+  color: rgb(243 236 220 / 72%);
+}
+.learn-side {
+  display: none;
+}
+
+/* the pin */
+.learn.is-pinned {
+  height: 600svh;
+}
+.is-pinned .learn-pane {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+}
+.is-pinned .learn-inner {
+  width: 100%;
+  padding-top: 4.5rem;
+  padding-bottom: 2rem;
+}
+.is-pinned .learn-list {
+  gap: 0;
+}
+.is-pinned .learn-cap {
+  display: none;
+}
+.is-pinned .learn-word {
+  font-size: min(13.5svh, 9vw);
+}
+/* --w (0 → 1) is how much of the word has been written out. */
+.is-pinned .lw-first {
+  opacity: calc(0.22 + 0.78 * var(--w, 0));
+}
+.is-pinned .lw-rest {
+  clip-path: inset(-0.2em calc((1 - var(--w, 0)) * 100%) -0.2em 0);
+  color: rgb(243 236 220 / 34%);
+}
+.is-pinned .learn-item.is-on .lw-rest {
+  color: var(--ivory);
+}
+.is-done .lw-first {
+  color: #f6dd96;
+  text-shadow: 0 0 0.4em rgb(233 207 135 / 55%);
+}
+.is-done .lw-rest {
+  color: rgb(243 236 220 / 22%);
+}
+
+.is-pinned .learn-side {
+  display: grid;
+}
+.learn-detail {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: start;
+  gap: 1.1rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition:
+    opacity 0.45s var(--ease),
+    transform 0.6s var(--out),
+    visibility 0s linear 0.45s;
+}
+.learn-detail.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.5s var(--ease) 0.08s,
+    transform 0.7s var(--out) 0.08s,
+    visibility 0s;
+}
+.ld-cap {
+  max-width: 24rem;
+  font: 400 clamp(1.25rem, 1rem + 0.8vw, 1.6rem) / 1.3 var(--serif);
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.learn-moment {
+  justify-self: start;
+  width: min(100%, 22rem);
+  padding: 1rem 1.15rem 1.1rem;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 18px 50px -18px rgb(0 0 0 / 60%);
+}
+.lm-who {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--ink-3);
+}
+.lm-who .dot {
+  width: 12px;
+  height: 12px;
+}
+.lm-you {
+  justify-content: flex-end;
+}
+.lm-you + p {
+  margin-left: auto;
+  width: fit-content;
+  max-width: 85%;
+  padding: 0.55rem 0.8rem;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--ink);
+  color: var(--ivory);
+}
+.lm-eq {
+  display: grid;
+  gap: 0.15rem;
+  font: 400 1.5rem/1.2 var(--serif);
+}
+.lm-eq span:not(:last-child) {
+  color: var(--ink-3);
+}
+.lm-solved {
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #2f7a4b;
+}
+.learn-end .pill {
+  justify-self: start;
+}
+
+@media (min-width: 52rem) {
+  .learn-inner {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas:
+      'list head'
+      'list side';
+    column-gap: clamp(2.5rem, 6vw, 5rem);
+    row-gap: 2rem;
+    align-items: start;
+  }
+  .learn-head {
+    grid-area: head;
+    align-self: end;
+  }
+  .learn-list {
+    grid-area: list;
+    align-self: center;
+  }
+  .learn-side {
+    grid-area: side;
+  }
+}
+
+/* phones: heading, then the letters, then the step underneath */
+@media (max-width: 51.99rem) {
+  .is-pinned .learn-inner {
+    height: 100%;
+    grid-template-rows: auto auto 1fr;
+    align-content: start;
+    gap: 1.1rem;
+  }
+  .is-pinned .learn-head h2 {
+    font-size: 1.6rem;
+  }
+  .is-pinned .learn-head p {
+    display: none;
+  }
+  .is-pinned .learn-word {
+    font-size: min(9svh, 15.5vw);
+  }
+  .is-pinned .learn-detail {
+    gap: 0.75rem;
+  }
+  .is-pinned .ld-cap {
+    font-size: 1.15rem;
+  }
+  .is-pinned .learn-moment {
+    padding: 0.8rem 1rem 0.9rem;
+    font-size: 0.92rem;
+  }
+  .is-pinned .lm-eq {
+    font-size: 1.25rem;
+  }
 }
 
 /* ---------- rules: homework → projects → tests, pinned and scrolled through ----------
@@ -2513,6 +2769,50 @@ html.lenis {
   .mode-card[hidden] {
     display: block !important;
     margin-bottom: 1rem;
+  }
+  /* LEARN: no pin, no dark band, every word and caption written out */
+  .learn,
+  .learn-pane {
+    background: none;
+    color: var(--ink);
+  }
+  .learn.is-pinned {
+    height: auto;
+  }
+  .is-pinned .learn-pane {
+    position: static;
+    height: auto;
+  }
+  .learn-inner {
+    display: block;
+    padding: 1.5rem 0;
+  }
+  .learn-side {
+    display: none !important;
+  }
+  .learn-head p {
+    color: var(--ink-2);
+  }
+  .is-pinned .learn-cap {
+    display: block;
+    color: var(--ink-2);
+  }
+  .learn-list {
+    margin-top: 1rem;
+    gap: 0.8rem !important;
+  }
+  .learn-word,
+  .is-pinned .learn-word {
+    font-size: 26pt;
+  }
+  .lw-first {
+    color: #8a6a1c !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+  }
+  .lw-rest {
+    clip-path: none !important;
+    color: var(--ink) !important;
   }
   /* rules: no pin, no tint, every mode written out in order */
   .rules,
