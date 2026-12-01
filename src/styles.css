@@ -1195,7 +1195,7 @@ mark {
 .learn-head p {
   margin-top: 0.5rem;
   font-size: 0.97rem;
-  color: var(--ink-2);
+  color: var(--ink);
 }
 .learn-list {
   list-style: none;
@@ -1223,7 +1223,7 @@ mark {
   margin-top: 0.4rem;
   max-width: 30rem;
   font-size: 0.97rem;
-  color: var(--ink-2);
+  color: var(--ink);
 }
 .learn-side {
   display: none;
@@ -1305,7 +1305,7 @@ mark {
   max-width: 24rem;
   font-size: 1.05rem;
   line-height: 1.5;
-  color: var(--ink-2);
+  color: var(--ink);
   text-wrap: pretty;
 }
 .learn-moment {
